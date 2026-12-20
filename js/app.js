@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const U = G.U, D = G.D;
-  G.VERSION = '1.4.1';
+  G.VERSION = '1.4.2';
 
   const routes = {
     '': 'dash', 'smith': 'smith', 'smith/run': 'smithRun', 'tread': 'tread', 'tread/run': 'treadRun',
