@@ -1,6 +1,6 @@
 /* GYM OS — service worker : fonctionnement hors ligne (cache d'abord).
    Pour publier une mise à jour, augmentez VERSION : l'ancien cache sera remplacé. */
-const VERSION = 'gymos-1.4.0';
+const VERSION = 'gymos-1.4.1';
 const ASSETS = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/util.js', 'js/store.js', 'js/domain.js', 'js/ui.js', 'js/photos.js', 'js/v-dash.js', 'js/v-smith.js', 'js/v-tread.js',
   'js/v-weight.js', 'js/v-nutrition.js', 'js/v-recovery.js', 'js/v-stats.js', 'js/v-settings.js', 'js/v-welcome.js', 'js/setup.js', 'js/app.js',

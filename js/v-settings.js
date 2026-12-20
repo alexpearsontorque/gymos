@@ -69,7 +69,8 @@
       <div class="muted small">${s.last ? 'Dernière synchronisation : ' + U.relDay(s.last) + ' à ' + U.timeHM(s.last) : 'Jamais synchronisé'} · ${navigator.onLine ? 'En ligne' : 'Hors ligne'}</div>
     </div>
     <div class="card"><div class="lbl">Zone sensible</div><button class="btn dan" data-act="reset">${U.icon('trash')}Effacer toutes les données de cet appareil</button>
-      <div class="muted small">GYM OS ${G.VERSION} · données stockées localement, hors ligne.</div></div>
+      <button class="btn" data-act="forceUpdate">${U.icon('sync')}Forcer la mise à jour de l’appli</button>
+      <div class="muted small">GYM OS ${G.VERSION} · données stockées localement, hors ligne. Vos données ne sont pas touchées par une mise à jour.</div></div>
   </div>
 </div></div>`;
     },
@@ -88,6 +89,7 @@
       welcomeNow: () => G.welcome.show(),
       async phPick(el) { if (await G.photos.pick(el.dataset.s)) { U.toast('Photo enregistrée'); G.render(); } },
       phReset(el) { G.photos.reset(el.dataset.s); G.render(); },
+      forceUpdate: () => G.forceUpdate(),
       testSound() { U.unlockAudio(); U.beep(3, true); },
       wake(el) { G.dev.wake = el.dataset.v; G.store.saveDev(); G.wake.update(); G.render(); },
       expJSON() { G.store.flush(); U.saveFile('gymos-sauvegarde-' + U.dayKey() + '.json', G.store.exportJSON(), 'application/json'); },

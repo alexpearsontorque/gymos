@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const U = G.U, D = G.D;
-  G.VERSION = '1.4.0';
+  G.VERSION = '1.4.1';
 
   const routes = {
     '': 'dash', 'smith': 'smith', 'smith/run': 'smithRun', 'tread': 'tread', 'tread/run': 'treadRun',
@@ -101,12 +101,22 @@
   setTimeout(() => G.integrations.garmin.auto(), 4000);
   setTimeout(() => G.photos.warm(), 2500);
 
+  /* Mises à jour : on vérifie au lancement et à chaque retour dans l'appli.
+     Dès qu'une nouvelle version prend le relais, l'appli se recharge seule (jamais pendant une séance). */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.GYMOS_NO_SW) {
-    navigator.serviceWorker.register('sw.js').then(reg => {
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) U.toast('Mise à jour installée : elle sera active au prochain lancement'); });
-      });
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false, pending = false;
+    const doReload = () => { if (reloading) return; if (G.A.workout || G.A.walk) { pending = true; return; } reloading = true; G.store.flush(); location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) doReload(); });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      G.swReg = reg;
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); if (pending && !G.A.workout && !G.A.walk) doReload(); } });
     }).catch(() => {});
   }
+  G.forceUpdate = async () => {
+    G.store.flush(); G.store.saveActive();
+    try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) { /* */ }
+    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.indexOf('photos') < 0).map(k => caches.delete(k))); } catch (e) { /* */ }
+    location.reload();
+  };
 })(window.G);
