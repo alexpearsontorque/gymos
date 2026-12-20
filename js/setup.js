@@ -61,7 +61,7 @@
     needed: () => !ready(),
     show(cb) {
       done = cb;
-      const el = document.createElement('div'); el.id = 'setup'; el.className = 'welcome setup';
+      const el = document.createElement('div'); el.id = 'setup'; el.className = 'welcome setup ph'; el.style.setProperty('--ph', G.photos.css('accueil', 2000));
       document.body.appendChild(el); el.addEventListener('click', onClick); render();
     }
   };

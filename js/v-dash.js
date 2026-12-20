@@ -55,7 +55,7 @@
   </div>
 
   <div class="col eqcol">
-    <div class="card eq">
+    <div class="card eq ph" style="--ph:${G.photos.css('smith', 1200)}">
       <div class="eq-head"><div class="eq-ic">${U.icon('smith', 56)}</div><div><h2>SMITH MACHINE</h2><div class="muted">${lastW ? 'Dernière : ' + U.esc(lastW.name) + ' · ' + U.relDay(lastW.start) : 'Aucune séance encore'}</div></div></div>
       <div class="eq-info">
         <div><span class="lbl">Cette semaine</span><b>${wkW.length} séance${wkW.length > 1 ? 's' : ''}</b><span class="muted small">${U.int(wkVol)} lb soulevées</span></div>
@@ -63,7 +63,7 @@
       </div>
       <button class="btn pri xl" data-act="go" data-to="${A.workout ? '#/smith/run' : '#/smith'}">${A.workout ? 'REPRENDRE LA SÉANCE' : 'COMMENCER LA MUSCULATION'}${U.icon('next')}</button>
     </div>
-    <div class="card eq">
+    <div class="card eq ph" style="--ph:${G.photos.css('tapis', 1200)}">
       <div class="eq-head"><div class="eq-ic">${U.icon('tread', 56)}</div><div><h2>TAPIS ROULANT</h2><div class="muted">${wt.n ? "Aujourd'hui : " + U.num(wt.dist, 2) + ' km · ' + U.fmtHM(wt.dur / 60) + ' <small class="est">est.</small>' : "Aucune marche aujourd'hui"}</div></div></div>
       <div class="eq-info">
         <div><span class="lbl">Cette semaine</span><b>${U.num(wkKm, 1)} km <small class="est">est.</small></b><span class="muted small">${U.fmtHM(wkMin)} de marche</span></div>

@@ -98,7 +98,8 @@
     const el = document.getElementById('welcome'); if (!el) return;
     const now = new Date(), g = greet(now.getHours()), name = (G.S.cfg.profile.name || '').trim();
     const r = D.recOn(U.dayKey()) || {}, q = ALL[qi % ALL.length], pl = plan();
-    el.className = 'welcome' + (first ? ' intro' : '');
+    el.className = 'welcome ph' + (first ? ' intro' : '');
+    el.style.setProperty('--ph', G.photos.css('accueil', 2000));
     el.innerHTML = `
 <div class="wl-grid"></div><div class="wl-scan"></div>
 <header class="wl-top mono"><span><i class="wl-dot"></i>GYM OS · SYSTÈME EN LIGNE</span><span>${navigator.onLine ? 'RÉSEAU ✓' : 'MODE HORS LIGNE'}${G.sync.configured() ? ' · SYNC ' + (G.dev.sync.last ? U.timeHM(G.dev.sync.last) : '—') : ''}</span><span id="wl-clock">${U.timeHM(now)}:${U.pad(now.getSeconds())}</span></header>
@@ -119,6 +120,7 @@
     <div class="wl-brief">${briefing().map(b => '<div><span class="mono">' + U.esc(b[0].toUpperCase()) + '</span><b>' + b[1] + '</b><small>' + U.esc(b[2]) + '</small></div>').join('')}</div>
   </div>
 </section>
+${G.photos.isOwn('accueil') ? '' : '<span class="wl-credit">Photo : Unsplash</span>'}
 <footer class="wl-foot"><button class="wl-go" data-wl="enter" data-to="${pl.act}">${pl.act === '#/' ? 'ENTRER' : 'COMMENCER'}<span>›</span></button><button class="wl-skip" data-wl="enter" data-to="#/">Tableau de bord</button></footer>`;
   }
 

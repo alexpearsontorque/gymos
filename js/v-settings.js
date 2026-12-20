@@ -41,6 +41,9 @@
       <div class="srow col-s"><span>Repos par défaut</span><div class="wrap">${[30, 60, 90, 120, 180].map(v => '<button class="chip ' + (c.smith.restDefault === v ? 'on' : '') + '" data-act="rest" data-v="' + v + '">' + v + ' s</button>').join('')}</div></div>
       <div class="row wrap"><button class="btn" data-act="go" data-to="#/exercises">${U.icon('list')}Exercices</button><button class="btn" data-act="go" data-to="#/programs">${U.icon('edit')}Programmes</button><button class="btn" data-act="calc">${U.icon('calc')}Calculateur</button></div>
     </div>
+    <div class="card"><div class="lbl">Photos d’ambiance</div>
+      ${G.photos.SLOTS.map(s => '<div class="photo-row"><i style="background-image:' + G.photos.css(s[0], 400).replace(/"/g, '&quot;') + '"></i><div><b>' + s[1] + '</b><div class="muted small">' + (G.photos.isOwn(s[0]) ? 'Votre photo (cet appareil)' : 'Photo Unsplash par défaut') + '</div></div><div class="row">' + (G.photos.isOwn(s[0]) ? '<button class="btn sm" data-act="phReset" data-s="' + s[0] + '">Défaut</button>' : '') + '<button class="btn sm" data-act="phPick" data-s="' + s[0] + '">Choisir</button></div></div>').join('')}
+    </div>
     <div class="card"><div class="lbl">Son et écran</div>
       <button class="srow" data-act="sound"><span>Signal sonore en fin de repos</span><b class="${c.settings.sound ? 'ac' : 'muted'}">${c.settings.sound ? 'Activé' : 'Désactivé'}</b></button>
       <button class="btn" data-act="testSound">Tester le son</button>
@@ -83,6 +86,8 @@
       async name() { const v = await U.prompt('Votre prénom', G.S.cfg.profile.name || ''); if (v) { G.S.cfg.profile.name = v; G.store.touchCfg(); G.render(); } },
       welcome() { G.S.cfg.settings.welcome = G.S.cfg.settings.welcome === false; G.store.touchCfg(); G.render(); },
       welcomeNow: () => G.welcome.show(),
+      async phPick(el) { if (await G.photos.pick(el.dataset.s)) { U.toast('Photo enregistrée'); G.render(); } },
+      phReset(el) { G.photos.reset(el.dataset.s); G.render(); },
       testSound() { U.unlockAudio(); U.beep(3, true); },
       wake(el) { G.dev.wake = el.dataset.v; G.store.saveDev(); G.wake.update(); G.render(); },
       expJSON() { G.store.flush(); U.saveFile('gymos-sauvegarde-' + U.dayKey() + '.json', G.store.exportJSON(), 'application/json'); },

@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const U = G.U, D = G.D;
-  G.VERSION = '1.3.0';
+  G.VERSION = '1.4.0';
 
   const routes = {
     '': 'dash', 'smith': 'smith', 'smith/run': 'smithRun', 'tread': 'tread', 'tread/run': 'treadRun',
@@ -99,6 +99,7 @@
   setInterval(globalTick, 250);
   if (G.sync.configured() && G.dev.sync.auto && navigator.onLine) setTimeout(() => G.sync.run().then(G.onSynced).catch(() => {}), 1500);
   setTimeout(() => G.integrations.garmin.auto(), 4000);
+  setTimeout(() => G.photos.warm(), 2500);
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.GYMOS_NO_SW) {
     navigator.serviceWorker.register('sw.js').then(reg => {
