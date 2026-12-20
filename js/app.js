@@ -2,7 +2,7 @@
 (function (G) {
   'use strict';
   const U = G.U, D = G.D;
-  G.VERSION = '1.2.0';
+  G.VERSION = '1.3.0';
 
   const routes = {
     '': 'dash', 'smith': 'smith', 'smith/run': 'smithRun', 'tread': 'tread', 'tread/run': 'treadRun',
@@ -82,7 +82,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { G.store.flush(); G.store.saveActive(); G.welcome.markHidden(); }
-    else { G.render(); G.wake.update(); G.sync.schedule(); G.welcome.maybeShow(false); }
+    else { G.render(); G.wake.update(); G.sync.schedule(); G.welcome.maybeShow(false); G.integrations.garmin.auto(); }
   });
   window.addEventListener('pagehide', () => { G.store.flush(); G.store.saveActive(); });
   let rz = null;
@@ -98,6 +98,7 @@
   else G.welcome.maybeShow(true);
   setInterval(globalTick, 250);
   if (G.sync.configured() && G.dev.sync.auto && navigator.onLine) setTimeout(() => G.sync.run().then(G.onSynced).catch(() => {}), 1500);
+  setTimeout(() => G.integrations.garmin.auto(), 4000);
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.GYMOS_NO_SW) {
     navigator.serviceWorker.register('sw.js').then(reg => {

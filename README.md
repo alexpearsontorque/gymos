@@ -50,9 +50,16 @@ GitHub Pages ne fait pas tourner de PHP : le dossier `api/` s'installe sur **vot
 
 Aucune donnée fictive n'est créée : l'historique démarre vide.
 
-## Garmin
+## Garmin Connect
 
-Aucune connexion Garmin n'est simulée. Il faut l'accès officiel au Garmin Connect Developer Program (Health API), approuvé par Garmin, avec un serveur OAuth. L'adaptateur `G.integrations.garmin` (`js/v-recovery.js`) définit le format attendu des données ; il suffira de le brancher à `sync.php` le jour où l'accès sera obtenu. En attendant, la saisie manuelle se fait en quelques touches.
+GYM OS utilise l'**API personnelle officielle** de Garmin (accès en lecture seule à vos propres données) :
+
+1. Sur connect.garmin.com › Paramètres › **Personal API Key** : créez une clé (validité de 30 jours à 1 an).
+2. Ajoutez-la dans `api/config.php` sur votre serveur : `'garmin_api_key' => 'votre-clé',`. La clé ne quitte jamais le serveur.
+3. `api/garmin.php` échange la clé contre un jeton de 24 h (mis en cache), lit les résumés quotidiens et la VFC, puis l'application les range dans Récupération : sommeil, Body Battery au réveil, FC au repos, VFC, stress moyen et pas totaux.
+4. Importation automatique au lancement et au retour dans l'appli (au plus une fois par heure), ou bouton « Importer depuis Garmin » dans Récupération.
+
+Diagnostic : `api/garmin.php?debug=1` (avec l'en-tête X-Gym-Token) renvoie les réponses brutes de Garmin.
 
 ## Structure
 
@@ -68,6 +75,7 @@ js/ui.js              calculateur de plaques, sélecteur et éditeur d'exercices
 js/v-*.js             écrans : tableau de bord, Smith, tapis, poids, nutrition, récupération, progression/historique, paramètres
 js/app.js             routeur, événements, minuteries globales, maintien de l'écran, service worker
 api/sync.php          point de synchronisation (PHP 7.4+)
+api/garmin.php        pont Garmin Connect (API personnelle officielle, cURL requis)
 api/config.example.php modèle de configuration (à copier en config.php)
 ```
 

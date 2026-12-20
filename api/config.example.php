@@ -7,4 +7,7 @@ return [
     'data_dir' => __DIR__ . '/data',
     // Origines autorisées à synchroniser (l'appli sur GitHub Pages)
     'allowed_origins' => ['https://alexpearsontorque.github.io'],
+    // Garmin Connect : clé personnelle créée sur connect.garmin.com/app/settings/personalApiToken
+    'garmin_api_key' => '',
+    'timezone' => 'America/Toronto',
 ];

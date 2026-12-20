@@ -18,15 +18,42 @@
   ];
   const show = (r, k) => { if (!r || !U.isNum(r[k])) return '—'; if (k === 'sleep') return U.fmtHM(r.sleep).replace(' h ', ' h '); if (k === 'steps') return U.int(r.steps); return U.int(r[k]); };
 
-  /* Architecture d'intégration (non fonctionnelle volontairement) */
+  /* Pont Garmin Connect : l'appli interroge api/garmin.php sur le serveur (même dossier que sync.php),
+     qui utilise l'API personnelle officielle de Garmin. La clé Garmin ne quitte jamais le serveur. */
   G.integrations = G.integrations || {};
-  G.integrations.garmin = {
-    name: 'Garmin Connect',
-    available: false,
-    reason: 'Aucune API Garmin autorisée n’est configurée. L’accès officiel passe par le Garmin Connect Developer Program (Health API), avec approbation de Garmin et un serveur OAuth.',
-    // Contrat attendu d'un futur connecteur : renvoyer des objets au format des fiches de récupération
-    // { id:'AAAA-MM-JJ', sleep:minutes, bb, rhr, hrv, stress, steps } puis appeler G.store.merge / D.setRec.
-    fetchDays: async () => { throw new Error('Intégration Garmin non configurée'); }
+  const gm = G.integrations.garmin = {
+    url: () => (G.dev.sync.url || '').replace(/sync\.php.*$/, 'garmin.php'),
+    configured: () => G.sync.configured() && /sync\.php/.test(G.dev.sync.url || ''),
+    state: () => { G.dev.garmin = G.dev.garmin || { last: 0, err: '', n: 0 }; return G.dev.garmin; },
+    running: false,
+    async run(days) {
+      if (!gm.configured()) throw new Error('Configurez d’abord la synchronisation (Paramètres)');
+      if (gm.running) return 0;
+      gm.running = true;
+      const st = gm.state();
+      try {
+        const r = await fetch(gm.url() + '?days=' + (days || 7), { headers: { 'X-Gym-Token': G.dev.sync.token }, cache: 'no-store' });
+        let j = null; try { j = await r.json(); } catch (e) { j = null; }
+        if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('Serveur : erreur ' + r.status));
+        let n = 0;
+        j.days.forEach(d => {
+          const cur = Object.assign({ id: d.id }, D.recOn(d.id) || {});
+          let ch = false;
+          ['sleep', 'bb', 'rhr', 'hrv', 'stress', 'steps'].forEach(k => { if (U.isNum(d[k]) && cur[k] !== d[k]) { cur[k] = d[k]; ch = true; } });
+          if (ch) { cur.src = 'garmin'; G.store.put('recovery', cur); n++; }
+        });
+        st.last = Date.now(); st.err = (j.warnings || []).join(' · '); st.n = j.days.length;
+        G.store.saveDev();
+        return n;
+      } catch (e) { st.err = e.message; G.store.saveDev(); throw e; }
+      finally { gm.running = false; }
+    },
+    // Importation automatique discrète : au lancement et au retour, au plus une fois par heure
+    auto() {
+      if (!gm.configured() || !navigator.onLine) return;
+      if (Date.now() - (gm.state().last || 0) < 3600e3) return;
+      gm.run(7).then(n => { if (n && G.onSynced) G.onSynced(); }).catch(() => {});
+    }
   };
 
   G.views.recovery = {
@@ -55,8 +82,9 @@
       </tbody></table>
     </div>
     <div class="card">
-      <div class="row between"><span class="lbl">Intégration Garmin</span><span class="chip-s">Non connectée</span></div>
-      <div class="muted small">${G.integrations.garmin.reason}</div>
+      <div class="row between"><span class="lbl">Garmin Connect</span><span class="chip-s">${!gm.configured() ? 'Non configuré' : gm.state().last && !gm.state().err ? 'Connecté' : gm.state().err ? 'À vérifier' : 'Prêt'}</span></div>
+      <div class="muted small">${!gm.configured() ? 'Configurez la synchronisation dans Paramètres, puis ajoutez votre clé Garmin dans config.php sur le serveur.' : gm.state().last ? 'Dernière importation : ' + U.relDay(gm.state().last) + ' à ' + U.timeHM(gm.state().last) + ' · importation automatique chaque heure.' : 'Aucune importation encore.'}${gm.state().err ? '<br><span class="bad">' + U.esc(gm.state().err) + '</span>' : ''}</div>
+      ${gm.configured() ? '<button class="btn" data-act="garmin">' + U.icon('sync') + 'Importer depuis Garmin (14 jours)</button>' : ''}
     </div>
   </div>
 </section>`;
@@ -64,6 +92,12 @@
     acts: {
       dd(el) { const n = U.shiftDay(day, +el.dataset.d); if (n > U.dayKey()) return; day = n; G.render(); },
       pick(el) { day = el.dataset.k; G.render(); },
+      async garmin() {
+        U.toast('Importation Garmin…');
+        try { const n = await gm.run(14); U.toast(n ? n + ' jour(s) mis à jour depuis Garmin' : 'Déjà à jour'); }
+        catch (e) { U.toast('Garmin : ' + e.message); }
+        G.render();
+      },
       energy(el) { const r = D.recOn(day), v = +el.dataset.v; D.setRec(day, 'energy', r && r.energy === v ? null : v); G.render(); },
       async num(el) {
         const f = F.find(x => x[0] === el.dataset.k), r = D.recOn(day);
